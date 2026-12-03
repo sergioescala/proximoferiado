@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { holidaysData } from "@/lib/data";
+import { availableYears, holidaysByYear, holidaysData, yearsLabel } from "@/lib/data";
 import { parseISODate } from "@/lib/dates";
 import {
   describeCoverage,
@@ -15,16 +15,23 @@ import {
   normalizeHolidays,
 } from "./holidays";
 
-// El JSON real de Chile 2026 (data/feriados-chile-2026.json) es la fuente
-// de verdad; estos valores esperados se validaron a mano y con un script
+// Los JSON reales de Chile 2026 y 2027 (data/feriados-chile-*.json) son la
+// fuente de verdad; estos valores esperados se validaron de forma
 // independiente antes de escribir los tests, no al revés.
 const allHolidays = normalizeHolidays(holidaysData);
 const nationalHolidays = allHolidays.filter((h) => h.cobertura === "nacional");
+const holidays2026 = allHolidays.filter((h) => h.date.getFullYear() === 2026);
+const holidays2027 = allHolidays.filter((h) => h.date.getFullYear() === 2027);
 
 describe("normalizeHolidays", () => {
-  it("combina generales y específicos, ordenados por fecha", () => {
-    expect(allHolidays).toHaveLength(18);
-    expect(nationalHolidays).toHaveLength(16);
+  it("expone los años disponibles y combina generales y específicos ordenados por fecha", () => {
+    expect(availableYears).toEqual([2026, 2027]);
+    expect(yearsLabel).toBe("2026–2027");
+    expect(holidaysByYear).toHaveLength(2);
+    expect(holidays2026).toHaveLength(18);
+    expect(holidays2027).toHaveLength(19);
+    expect(allHolidays).toHaveLength(37);
+    expect(nationalHolidays).toHaveLength(33);
     for (let i = 1; i < allHolidays.length; i++) {
       expect(allHolidays[i]!.date.getTime()).toBeGreaterThanOrEqual(allHolidays[i - 1]!.date.getTime());
     }
@@ -70,13 +77,19 @@ describe("getNextHoliday / getLastHoliday", () => {
     expect(next?.nombre).toBe("Día de la Virgen del Carmen");
   });
 
+  it("cruza de 2026 a 2027 después de Navidad 2026", () => {
+    const next = getNextHoliday(nationalHolidays, parseISODate("2026-12-26"));
+    expect(next?.fecha).toBe("2027-01-01");
+    expect(next?.nombre).toBe("Año Nuevo");
+  });
+
   it("el último feriado es estrictamente anterior a hoy", () => {
     const last = getLastHoliday(nationalHolidays, parseISODate("2026-07-12"));
     expect(last?.nombre).toBe("San Pedro y San Pablo");
   });
 
   it("devuelve null si no hay próximo/último feriado", () => {
-    expect(getNextHoliday(nationalHolidays, parseISODate("2026-12-26"))).toBeNull();
+    expect(getNextHoliday(nationalHolidays, parseISODate("2027-12-26"))).toBeNull();
     expect(getLastHoliday(nationalHolidays, parseISODate("2025-12-31"))).toBeNull();
   });
 });
@@ -145,30 +158,53 @@ describe("getLongWeekends", () => {
       expect.arrayContaining(["Independencia Nacional", "Día de las Glorias del Ejército"])
     );
   });
+
+  it("encuentra los 9 fines de semana largos nacionales de 2027, incluyendo Fiestas Patrias (17-19 sep)", () => {
+    const longWeekends = getLongWeekends(nationalHolidays, 2027);
+    expect(longWeekends).toHaveLength(9);
+    const septiembre = longWeekends.find((lw) => lw.start.getMonth() === 8);
+    expect(septiembre?.days).toBe(3);
+    expect(septiembre?.holidays.map((h) => h.nombre)).toEqual(
+      expect.arrayContaining([
+        "Feriado Adicional de Fiestas Patrias",
+        "Independencia Nacional",
+        "Día de las Glorias del Ejército",
+      ])
+    );
+  });
 });
 
 describe("getMonthSummary", () => {
-  const longWeekends = getLongWeekends(nationalHolidays, 2026);
-  const bridgeOpportunities = getBridgeDayOpportunities(nationalHolidays, 2026);
+  const longWeekends = availableYears.flatMap((y) => getLongWeekends(nationalHolidays, y));
+  const bridgeOpportunities = availableYears.flatMap((y) => getBridgeDayOpportunities(nationalHolidays, y));
 
-  it("julio: 1 feriado, entre semana, con oportunidad de puente", () => {
+  it("julio 2026: 1 feriado, entre semana, con oportunidad de puente sin mezclar 2027", () => {
     const july = getMonthSummary(nationalHolidays, 6, 2026, longWeekends, bridgeOpportunities);
     expect(july.total).toBe(1);
     expect(july.entreSemana).toBe(1);
     expect(july.finDeSemana).toBe(0);
+    expect(july.longWeekends).toHaveLength(0);
     expect(july.bridgeOpportunities).toHaveLength(1);
   });
 
-  it("septiembre: 2 feriados, 1 fin de semana largo", () => {
+  it("julio 2027: 1 feriado viernes con fin de semana largo y puente", () => {
+    const july2027 = getMonthSummary(nationalHolidays, 6, 2027, longWeekends, bridgeOpportunities);
+    expect(july2027.total).toBe(1);
+    expect(july2027.longWeekends).toHaveLength(1);
+    expect(july2027.bridgeOpportunities).toHaveLength(1);
+  });
+
+  it("septiembre 2026: 2 feriados, 1 fin de semana largo", () => {
     const september = getMonthSummary(nationalHolidays, 8, 2026, longWeekends, bridgeOpportunities);
     expect(september.total).toBe(2);
     expect(september.longWeekends).toHaveLength(1);
   });
 
-  it("marzo: mes sin feriados, pero con el conteo de domingos correcto", () => {
+  it("marzo 2026: mes sin feriados, pero con el conteo de domingos correcto", () => {
     const march = getMonthSummary(nationalHolidays, 2, 2026, longWeekends, bridgeOpportunities);
     expect(march.total).toBe(0);
     expect(march.domingos).toBe(5); // marzo 2026 tiene 5 domingos
+    expect(march.longWeekends).toHaveLength(0);
     expect(march.bridgeOpportunities).toHaveLength(0);
   });
 });

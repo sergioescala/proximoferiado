@@ -5,7 +5,7 @@ import { AppNav } from "@/components/AppNav";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { HolidayFilterProvider } from "@/context/HolidayFilterContext";
 import { ThemeProvider } from "@/context/ThemeContext";
-import { holidaysData } from "@/lib/data";
+import { holidaysData, yearsLabel } from "@/lib/data";
 import "./globals.css";
 
 // Se ejecuta antes de la hidratación para fijar el tema (localStorage o
@@ -32,8 +32,8 @@ const inter = Inter({
 // único (además del service worker) que necesita conocer el basePath.
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "";
-const title = `Próximo feriado · ${holidaysData.pais} ${holidaysData.anio}`;
-const description = `Feriados oficiales de ${holidaysData.pais} para ${holidaysData.anio}: próximo feriado, cuenta regresiva, calendario y feriados puente.`;
+const title = `Próximo feriado · ${holidaysData.pais} ${yearsLabel}`;
+const description = `Feriados oficiales de ${holidaysData.pais} para ${yearsLabel}: próximo feriado, cuenta regresiva, calendario y feriados puente.`;
 
 export const metadata: Metadata = {
   // OJO: solo el origen (protocolo+host), sin el basePath. Next ya resuelve

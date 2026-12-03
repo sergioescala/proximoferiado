@@ -25,22 +25,37 @@ function itemKey(holiday: Holiday): string {
   return `${holiday.fecha}-${holiday.nombre}`;
 }
 
-function groupByMonth(holidays: Holiday[]): [number, Holiday[]][] {
-  const map = new Map<number, Holiday[]>();
+interface MonthGroup {
+  key: string;
+  year: number;
+  monthIndex: number;
+  items: Holiday[];
+}
+
+function groupByYearMonth(holidays: Holiday[]): MonthGroup[] {
+  const map = new Map<number, MonthGroup>();
   for (const holiday of holidays) {
-    const month = holiday.date.getMonth();
-    const list = map.get(month) ?? [];
-    list.push(holiday);
-    map.set(month, list);
+    const year = holiday.date.getFullYear();
+    const monthIndex = holiday.date.getMonth();
+    const sortKey = year * 12 + monthIndex;
+    const existing = map.get(sortKey);
+    if (existing) {
+      existing.items.push(holiday);
+    } else {
+      map.set(sortKey, { key: `${year}-${monthIndex}`, year, monthIndex, items: [holiday] });
+    }
   }
-  return Array.from(map.entries()).sort(([a], [b]) => a - b);
+  return Array.from(map.entries())
+    .sort(([a], [b]) => a - b)
+    .map(([, group]) => group);
 }
 
 export function Timeline() {
-  const { now, holidays, next, data, bridgeOpportunities } = useHolidayData();
+  const { now, holidays, next, data, availableYears, yearsLabel, bridgeOpportunities } = useHolidayData();
   const bridges = bridgeOpportunities ?? [];
   const locale = data.locale ?? "es";
-  const groups = useMemo(() => groupByMonth(holidays), [holidays]);
+  const showYearInHeading = availableYears.length > 1;
+  const groups = useMemo(() => groupByYearMonth(holidays), [holidays]);
 
   const itemRefs = useRef(new Map<string, HTMLLIElement>());
   const hasAutoScrolled = useRef(false);
@@ -77,7 +92,7 @@ export function Timeline() {
         <div>
           <h1 className="text-2xl font-bold text-ink">Línea de tiempo</h1>
           <p className="mt-1 text-sm text-ink-muted">
-            {holidays.length} feriados en {data.anio}
+            {holidays.length} feriados en {yearsLabel}
           </p>
         </div>
         <button
@@ -102,10 +117,11 @@ export function Timeline() {
         </div>
       ) : (
         <div className="mt-6 space-y-8 pb-4">
-          {groups.map(([monthIndex, items]) => (
-            <section key={monthIndex} className="animate-fade-up">
+          {groups.map(({ key, year, monthIndex, items }) => (
+            <section key={key} className="animate-fade-up">
               <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-ink-faint">
                 {formatMonthName(monthIndex, locale)}
+                {showYearInHeading ? ` ${year}` : ""}
               </h2>
               <ol className="relative border-l border-border pl-5">
                 {items.map((holiday) => {

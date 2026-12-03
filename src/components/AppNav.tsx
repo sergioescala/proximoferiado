@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CalendarDays, History, House, type LucideIcon } from "lucide-react";
-import { holidaysData } from "@/lib/data";
+import { holidaysData, yearsLabel } from "@/lib/data";
 import { countryCodeToFlagEmoji } from "@/lib/flag";
 import { useViewTransitionRouter } from "@/hooks/useViewTransitionRouter";
 
@@ -44,7 +44,7 @@ export function AppNav() {
         <div>
           <p className="text-sm font-semibold leading-tight text-ink">Próximo feriado</p>
           <p className="text-2xs leading-tight text-ink-faint">
-            {holidaysData.pais} · {holidaysData.anio}
+            {holidaysData.pais} · {yearsLabel}
           </p>
         </div>
       </div>

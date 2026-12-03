@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { useHolidayFilter } from "@/context/HolidayFilterContext";
 import { useNow } from "@/hooks/useNow";
-import { holidaysData } from "@/lib/data";
+import { availableYears, holidaysData, yearsLabel } from "@/lib/data";
 import { toKey } from "@/lib/dates";
 import {
   getBridgeDayOpportunities,
@@ -41,11 +41,11 @@ export function useHolidayData() {
     const todayStatus = getTodayStatus(holidays, now);
     const next = getNextHoliday(holidays, now);
     const last = getLastHoliday(holidays, now);
-    const longWeekends = getLongWeekends(holidays, holidaysData.anio);
-    const bridgeOpportunities = getBridgeDayOpportunities(holidays, holidaysData.anio);
+    const longWeekends = availableYears.flatMap((year) => getLongWeekends(holidays, year));
+    const bridgeOpportunities = availableYears.flatMap((year) => getBridgeDayOpportunities(holidays, year));
     return { todayStatus, next, last, longWeekends, bridgeOpportunities };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [todayKey, holidays]);
 
-  return { now, data: holidaysData, holidays, ...derived };
+  return { now, data: holidaysData, availableYears, yearsLabel, holidays, ...derived };
 }
