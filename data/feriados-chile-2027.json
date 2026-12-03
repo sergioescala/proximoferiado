@@ -1,0 +1,152 @@
+{
+  "pais": "Chile",
+  "codigoPais": "CL",
+  "locale": "es-CL",
+  "anio": 2027,
+  "actualizado": "2026-12-03",
+  "notas": "Feriados oficiales de Chile para el año 2027. Un feriado 'irrenunciable' obliga al cierre del comercio (los trabajadores no pueden ser requeridos para prestar servicios ese día, salvo excepciones legales).",
+  "reglaGeneral": {
+    "descripcion": "Todos los días domingo son feriados.",
+    "tipo": "Civil",
+    "alcance": "nacional"
+  },
+  "feriadosGenerales": [
+    {
+      "fecha": "2027-01-01",
+      "diaSemana": "Viernes",
+      "nombre": "Año Nuevo",
+      "tipo": "Civil",
+      "irrenunciable": true
+    },
+    {
+      "fecha": "2027-03-26",
+      "diaSemana": "Viernes",
+      "nombre": "Viernes Santo",
+      "tipo": "Religioso",
+      "irrenunciable": false
+    },
+    {
+      "fecha": "2027-03-27",
+      "diaSemana": "Sábado",
+      "nombre": "Sábado Santo",
+      "tipo": "Religioso",
+      "irrenunciable": false
+    },
+    {
+      "fecha": "2027-05-01",
+      "diaSemana": "Sábado",
+      "nombre": "Día Nacional del Trabajo",
+      "tipo": "Civil",
+      "irrenunciable": true
+    },
+    {
+      "fecha": "2027-05-21",
+      "diaSemana": "Viernes",
+      "nombre": "Día de las Glorias Navales",
+      "tipo": "Civil",
+      "irrenunciable": false
+    },
+    {
+      "fecha": "2027-06-21",
+      "diaSemana": "Lunes",
+      "nombre": "Día Nacional de los Pueblos Indígenas",
+      "tipo": "Civil",
+      "irrenunciable": false
+    },
+    {
+      "fecha": "2027-06-28",
+      "diaSemana": "Lunes",
+      "nombre": "San Pedro y San Pablo",
+      "tipo": "Religioso",
+      "irrenunciable": false
+    },
+    {
+      "fecha": "2027-07-16",
+      "diaSemana": "Viernes",
+      "nombre": "Día de la Virgen del Carmen",
+      "tipo": "Religioso",
+      "irrenunciable": false
+    },
+    {
+      "fecha": "2027-08-15",
+      "diaSemana": "Domingo",
+      "nombre": "Asunción de la Virgen",
+      "tipo": "Religioso",
+      "irrenunciable": false
+    },
+    {
+      "fecha": "2027-09-17",
+      "diaSemana": "Viernes",
+      "nombre": "Feriado Adicional de Fiestas Patrias",
+      "tipo": "Civil",
+      "irrenunciable": false
+    },
+    {
+      "fecha": "2027-09-18",
+      "diaSemana": "Sábado",
+      "nombre": "Independencia Nacional",
+      "tipo": "Civil",
+      "irrenunciable": true
+    },
+    {
+      "fecha": "2027-09-19",
+      "diaSemana": "Domingo",
+      "nombre": "Día de las Glorias del Ejército",
+      "tipo": "Civil",
+      "irrenunciable": true
+    },
+    {
+      "fecha": "2027-10-11",
+      "diaSemana": "Lunes",
+      "nombre": "Encuentro de Dos Mundos",
+      "tipo": "Civil",
+      "irrenunciable": false
+    },
+    {
+      "fecha": "2027-10-31",
+      "diaSemana": "Domingo",
+      "nombre": "Día de las Iglesias Evangélicas y Protestantes",
+      "tipo": "Religioso",
+      "irrenunciable": false
+    },
+    {
+      "fecha": "2027-11-01",
+      "diaSemana": "Lunes",
+      "nombre": "Día de Todos los Santos",
+      "tipo": "Religioso",
+      "irrenunciable": false
+    },
+    {
+      "fecha": "2027-12-08",
+      "diaSemana": "Miércoles",
+      "nombre": "Inmaculada Concepción",
+      "tipo": "Religioso",
+      "irrenunciable": false
+    },
+    {
+      "fecha": "2027-12-25",
+      "diaSemana": "Sábado",
+      "nombre": "Navidad",
+      "tipo": "Religioso",
+      "irrenunciable": true
+    }
+  ],
+  "feriadosEspecificos": [
+    {
+      "fecha": "2027-06-07",
+      "diaSemana": "Lunes",
+      "nombre": "Asalto y Toma del Morro de Arica",
+      "tipo": "Civil",
+      "alcance": "regional",
+      "beneficiarios": ["Región de Arica y Parinacota"]
+    },
+    {
+      "fecha": "2027-08-20",
+      "diaSemana": "Viernes",
+      "nombre": "Nacimiento del Prócer de la Independencia",
+      "tipo": "Civil",
+      "alcance": "comunal",
+      "beneficiarios": ["Chillán", "Chillán Viejo"]
+    }
+  ]
+}

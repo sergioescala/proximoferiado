@@ -1,3 +1,4 @@
+import { yearsLabel } from "@/lib/data";
 import { countryCodeToFlagEmoji } from "@/lib/flag";
 import { formatDayMonth, parseISODate } from "@/lib/dates";
 import type { HolidaysData } from "@/types/holidays";
@@ -14,7 +15,7 @@ export function Header({ data }: { data: HolidaysData }) {
         </span>
         <div>
           <p className="text-[15px] font-semibold leading-tight text-ink">
-            {data.pais} <span className="text-ink-faint">· {data.anio}</span>
+            {data.pais} <span className="text-ink-faint">· {yearsLabel}</span>
           </p>
           <p className="text-2xs leading-tight text-ink-faint">
             Actualizado {formatDayMonth(parseISODate(data.actualizado), locale)}

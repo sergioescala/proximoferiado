@@ -27,9 +27,11 @@ function describeDayForScreenReader(day: CalendarDay, locale: string): string {
 }
 
 export function CalendarView() {
-  const { now, holidays, data, longWeekends, bridgeOpportunities } = useHolidayData();
+  const { now, holidays, data, availableYears, longWeekends, bridgeOpportunities } = useHolidayData();
   const locale = data.locale ?? "es";
-  const [month, setMonth] = useState<number | null>(null);
+  const minYear = availableYears[0]!;
+  const maxYear = availableYears.at(-1)!;
+  const [cursor, setCursor] = useState<{ year: number; month: number } | null>(null);
   const [direction, setDirection] = useState<1 | -1>(1);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [focusedKey, setFocusedKey] = useState<string | null>(null);
@@ -49,15 +51,18 @@ export function CalendarView() {
   });
 
   useEffect(() => {
-    if (month === null && now) {
-      setMonth(now.getFullYear() === data.anio ? now.getMonth() : 0);
+    if (cursor === null && now) {
+      const y = now.getFullYear();
+      if (y < minYear) setCursor({ year: minYear, month: 0 });
+      else if (y > maxYear) setCursor({ year: maxYear, month: 11 });
+      else setCursor({ year: y, month: now.getMonth() });
     }
-  }, [now, month, data.anio]);
+  }, [now, cursor, minYear, maxYear]);
 
   const grid = useMemo(() => {
-    if (!now || month === null) return null;
-    return getMonthGrid(data.anio, month, holidays, now);
-  }, [now, month, data.anio, holidays]);
+    if (!now || cursor === null) return null;
+    return getMonthGrid(cursor.year, cursor.month, holidays, now);
+  }, [now, cursor, holidays]);
 
   const selectedDay = useMemo(() => {
     if (!grid || !selectedKey) return null;
@@ -65,11 +70,11 @@ export function CalendarView() {
   }, [grid, selectedKey]);
 
   const monthSummary = useMemo(() => {
-    if (month === null || !longWeekends || !bridgeOpportunities) return null;
-    return getMonthSummary(holidays, month, data.anio, longWeekends, bridgeOpportunities);
-  }, [holidays, month, data.anio, longWeekends, bridgeOpportunities]);
+    if (cursor === null || !longWeekends || !bridgeOpportunities) return null;
+    return getMonthSummary(holidays, cursor.month, cursor.year, longWeekends, bridgeOpportunities);
+  }, [holidays, cursor, longWeekends, bridgeOpportunities]);
 
-  if (!now || month === null || !grid || !monthSummary) {
+  if (!now || cursor === null || !grid || !monthSummary) {
     return (
       <main className="flex-1 px-5 pt-6">
         <h1 className="text-2xl font-bold text-ink">Calendario</h1>
@@ -78,16 +83,30 @@ export function CalendarView() {
     );
   }
 
+  const { year, month } = cursor;
+  const isAtStart = year === minYear && month === 0;
+  const isAtEnd = year === maxYear && month === 11;
+
   const weekdayLabels = WEEKDAY_ORDER.map((i) => weekdayNameByIndex(i, locale, "short"));
   const selectedStatus = selectedDay ? getTodayStatus(holidays, selectedDay.date) : null;
 
   const goToPreviousMonth = () => {
+    if (isAtStart) return;
     setDirection(-1);
-    setMonth((m) => (m !== null ? Math.max(0, m - 1) : m));
+    setCursor((prev) => {
+      if (!prev) return prev;
+      if (prev.year === minYear && prev.month === 0) return prev;
+      return prev.month === 0 ? { year: prev.year - 1, month: 11 } : { year: prev.year, month: prev.month - 1 };
+    });
   };
   const goToNextMonth = () => {
+    if (isAtEnd) return;
     setDirection(1);
-    setMonth((m) => (m !== null ? Math.min(11, m + 1) : m));
+    setCursor((prev) => {
+      if (!prev) return prev;
+      if (prev.year === maxYear && prev.month === 11) return prev;
+      return prev.month === 11 ? { year: prev.year + 1, month: 0 } : { year: prev.year, month: prev.month + 1 };
+    });
   };
 
   // Roving tabindex: una sola celda es tabulable. Por defecto el día
@@ -101,27 +120,32 @@ export function CalendarView() {
     const key = toKey(date);
     pendingFocusKey.current = key;
     setFocusedKey(key);
-    if (date.getMonth() !== month) {
-      setDirection(date.getMonth() > month ? 1 : -1);
-      setMonth(date.getMonth());
+    const nextYear = date.getFullYear();
+    const nextMonth = date.getMonth();
+    if (nextYear !== year || nextMonth !== month) {
+      setDirection(nextYear * 12 + nextMonth > year * 12 + month ? 1 : -1);
+      setCursor({ year: nextYear, month: nextMonth });
     }
   };
 
   const handleGridKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "PageUp" || e.key === "PageDown") {
       // Mismo día del mes anterior/siguiente (recortado al largo del mes).
-      const targetMonth = month + (e.key === "PageUp" ? -1 : 1);
-      if (targetMonth < 0 || targetMonth > 11) return;
+      const delta = e.key === "PageUp" ? -1 : 1;
+      const totalMonths = year * 12 + month + delta;
+      const targetYear = Math.floor(totalMonths / 12);
+      const targetMonth = totalMonths - targetYear * 12;
+      if (targetYear < minYear || targetYear > maxYear) return;
       e.preventDefault();
       const dayOfMonth = parseISODate(focusableKey).getDate();
-      const daysInTarget = new Date(data.anio, targetMonth + 1, 0).getDate();
-      focusDay(new Date(data.anio, targetMonth, Math.min(dayOfMonth, daysInTarget)));
+      const daysInTarget = new Date(targetYear, targetMonth + 1, 0).getDate();
+      focusDay(new Date(targetYear, targetMonth, Math.min(dayOfMonth, daysInTarget)));
       return;
     }
     if (!isCalendarMoveKey(e.key)) return;
     e.preventDefault();
     const next = moveFocusDate(parseISODate(focusableKey), e.key);
-    if (next.getFullYear() !== data.anio) return;
+    if (next.getFullYear() < minYear || next.getFullYear() > maxYear) return;
     focusDay(next);
   };
 
@@ -152,19 +176,19 @@ export function CalendarView() {
             <button
               type="button"
               aria-label="Mes anterior"
-              disabled={month === 0}
+              disabled={isAtStart}
               onClick={goToPreviousMonth}
               className="pressable flex h-11 w-11 items-center justify-center rounded-full border border-border text-ink disabled:opacity-30"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
             <p className="text-base font-semibold text-ink">
-              {formatMonthName(month, locale)} {data.anio}
+              {formatMonthName(month, locale)} {year}
             </p>
             <button
               type="button"
               aria-label="Mes siguiente"
-              disabled={month === 11}
+              disabled={isAtEnd}
               onClick={goToNextMonth}
               className="pressable flex h-11 w-11 items-center justify-center rounded-full border border-border text-ink disabled:opacity-30"
             >
@@ -172,10 +196,10 @@ export function CalendarView() {
             </button>
           </div>
 
-          {/* key={month} remonta la grilla en cada cambio de mes para que la
+          {/* key={`${year}-${month}`} remonta la grilla en cada cambio de mes para que la
               animación direccional corra siempre (swipe, flechas o teclado). */}
           <div
-            key={month}
+            key={`${year}-${month}`}
             className={`mt-4 grid grid-cols-7 gap-y-1 text-center ${
               direction === 1 ? "animate-slide-in-r" : "animate-slide-in-l"
             }`}
@@ -240,7 +264,11 @@ export function CalendarView() {
           <MonthSummary
             summary={monthSummary}
             locale={locale}
-            nextHoliday={holidays.find((h) => h.date.getFullYear() === data.anio && h.date.getMonth() > month) ?? null}
+            nextHoliday={
+              holidays.find(
+                (h) => h.date.getFullYear() > year || (h.date.getFullYear() === year && h.date.getMonth() > month)
+              ) ?? null
+            }
           />
 
           <div className="mt-5 pb-4">

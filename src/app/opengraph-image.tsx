@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { holidaysData } from "@/lib/data";
+import { holidaysData, yearsLabel } from "@/lib/data";
 
 // Requerido por output:"export": sin esto, Next no sabe generar esta ruta
 // como archivo estático en build time.
@@ -71,7 +71,7 @@ export default function OpengraphImage() {
               fontWeight: 700,
             }}
           >
-            {holidaysData.anio}
+            {yearsLabel}
           </div>
         </div>
       </div>

@@ -47,6 +47,7 @@ export function NextHolidayHero({ holiday, lastHoliday, now, locale, bridgeOppor
           <h2 className="mt-1 text-2xl font-bold leading-tight text-ink md:text-3xl">{holiday.nombre}</h2>
           <p className="mt-1 text-sm text-ink-muted">
             {formatWeekday(holiday.date, locale)}, {formatDayMonth(holiday.date, locale)}
+            {holiday.date.getFullYear() !== now.getFullYear() ? ` de ${holiday.date.getFullYear()}` : ""}
           </p>
           {days === 1 ? (
             <p className="mt-1 text-2xs font-semibold text-accent">Es mañana · faltan {hoursLeft} horas</p>

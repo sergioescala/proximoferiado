@@ -219,8 +219,14 @@ export function getMonthSummary(
     entreSemana,
     finDeSemana: monthHolidays.length - entreSemana,
     domingos,
-    longWeekends: longWeekends.filter((lw) => lw.start.getMonth() === monthIndex || lw.end.getMonth() === monthIndex),
-    bridgeOpportunities: bridgeOpportunities.filter((o) => o.holiday.date.getMonth() === monthIndex),
+    longWeekends: longWeekends.filter(
+      (lw) =>
+        (lw.start.getFullYear() === year && lw.start.getMonth() === monthIndex) ||
+        (lw.end.getFullYear() === year && lw.end.getMonth() === monthIndex)
+    ),
+    bridgeOpportunities: bridgeOpportunities.filter(
+      (o) => o.holiday.date.getFullYear() === year && o.holiday.date.getMonth() === monthIndex
+    ),
   };
 }
 
